@@ -1,12 +1,11 @@
 [book]
 authors = ["Simon Johnston <johnstonskj@gmail.com>"]
 language = "en"
-multilingual = false
 src = "src"
 title = "Another Simplistic Datalog Implementation (in Rust)"
 
 [rust]
-edition = "2018"
+edition = "2024"
 
 [output.html]
 git-repository-url = "https://github.com/johnstonskj/rust-asdi"
