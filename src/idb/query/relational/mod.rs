@@ -7,15 +7,15 @@
 //!
 
 use crate::{
+    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef,
     edb::{Attribute, Constant, Schema},
     error::{
-        attribute_index_invalid, incompatible_types, nullary_facts_not_allowed, Error, Result,
+        Error, Result, attribute_index_invalid, incompatible_types, nullary_facts_not_allowed,
     },
     idb::{
-        query::{Row, View},
         Atom, Comparison, ComparisonOperator, Rule, Term, Variable,
+        query::{Row, View},
     },
-    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef,
 };
 use paste::paste;
 use regex::Regex;
@@ -327,8 +327,7 @@ impl RelationalOp {
             for (comparison, comparison_negated) in &arithmetic {
                 trace!(
                     "compile_rule > atom > comparison {:?} (negated {})",
-                    comparison,
-                    comparison_negated
+                    comparison, comparison_negated
                 );
                 if let Err(e) = comparison.sanity_check() {
                     warn!(

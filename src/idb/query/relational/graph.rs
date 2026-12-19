@@ -3,7 +3,7 @@
 //! TBD
 //!
 
-use crate::{error::Result, idb::query::relational::RelationalOp, Collection, ProgramCore};
+use crate::{Collection, ProgramCore, error::Result, idb::query::relational::RelationalOp};
 use std::collections::HashMap;
 
 // ------------------------------------------------------------------------------------------------

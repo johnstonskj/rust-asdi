@@ -1,9 +1,9 @@
 use asdi::{
     edb::{Predicate, PredicateRef},
-    features::{FeatureSet, FEATURE_NEGATION},
+    features::{FEATURE_NEGATION, FeatureSet},
     idb::{
-        query::relational::RelationalOp, Atom, Comparison, ComparisonOperator, Literal, Rule, Term,
-        Variable,
+        Atom, Comparison, ComparisonOperator, Literal, Rule, Term, Variable,
+        query::relational::RelationalOp,
     },
     parse::parse_str,
 };
