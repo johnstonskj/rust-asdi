@@ -2,16 +2,35 @@
 name = "asdi"
 description = "Another Simplistic Datalog Implementation (in Rust)"
 version = "0.2.5"
-edition = "2021"
+documentation = "https://docs.rs/asdi/"
 repository = "https://github.com/johnstonskj/rust-asdi"
-license-file = "LICENSE"
-readme = "README.md"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+publish = true
+include = ["src/**/*", "tests/**/*", "doc-src/**/*", "README.md", "LICENSE-*"]
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
+rustdoc-args = ["--html-in-header", "doc-src/header.html"]
 
 [[bin]]
 name = "asdi"
 test = false
 bench = false
 required-features = ["command_line", "graphviz", "parser", "tabular", "io"]
+
+[[bench]]
+name = "parser"
+harness = false
+
+[[bench]]
+name = "naive"
+harness = false
+
+[[bench]]
+name = "stratified"
+harness = false
 
 [features]
 default = ["parser", "tabular", "io"]
@@ -43,17 +62,39 @@ criterion = { version = "0.8", features = ["html_reports"] }
 pretty_assertions = "1.2"
 proptest = "1.0"
 
-[[bench]]
-name = "parser"
-harness = false
+[workspace.lints.rust]
+absolute_paths_not_starting_with_crate = "warn"
+anonymous_parameters = "deny"
+bare_trait_objects = "deny"
+deref_nullptr = "deny"
+drop_bounds = "deny"
+dyn_drop = "deny"
+elided_lifetimes_in_paths = "warn"
+ellipsis_inclusive_range_patterns = "deny"
+explicit_outlives_requirements = "warn"
+exported_private_dependencies = "deny"
+future_incompatible = { level = "warn", priority = -1 }
+macro_use_extern_crate = "warn"
+missing_debug_implementations = "warn"
+nonstandard_style = { level = "warn", priority = -1 }
+noop_method_call = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+rust_2021_compatibility = { level = "warn", priority = -1 }
+rust_2021_prelude_collisions = "warn"
+semicolon_in_expressions_from_macros = "warn"
+single_use_lifetimes = "warn"
+trivial_casts = "warn"
+trivial_numeric_casts = "warn"
+unexpected_cfgs = "deny"
+unreachable_pub = "deny"
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+unused = { level = "warn", priority = -1 }
 
-[[bench]]
-name = "naive"
-harness = false
+[workspace.lints.rustdoc]
+all = "warn"
+missing_crate_level_docs = "warn"
+broken_intra_doc_links = "warn"
 
-[[bench]]
-name = "stratified"
-harness = false
-
-[package.metadata.docs.rs]
-rustdoc-args = [ "--html-in-header", "doc-src/header.html" ]
+[workspace.lints.clippy]
+all = "warn"

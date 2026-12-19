@@ -1,0 +1,21 @@
+# Default features, in release mode
+[default_features-release]
+release = true
+
+# Default features, in debug mode
+[default_features-debug]
+release = false
+
+# All features, in release mode
+[all_features-release]
+all-features = true
+release = true
+
+# All features, in debug mode
+[all_features-debug]
+all-features = true
+release = false
+
+# Output Files: Cobertura for machines, HTML for humans.
+[report]
+out = ["Html", "Xml"]
