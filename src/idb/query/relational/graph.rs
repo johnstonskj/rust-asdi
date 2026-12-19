@@ -91,8 +91,8 @@ fn graphviz_one(
         }
         RelationalOp::Selection(op) => {
             let (next_index, nodes, edges) = graphviz_one(&op.source, index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.source.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {
@@ -118,8 +118,8 @@ fn graphviz_one(
         }
         RelationalOp::Projection(op) => {
             let (next_index, nodes, edges) = graphviz_one(&op.source, index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.source.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {
@@ -151,8 +151,8 @@ fn graphviz_one(
         }
         RelationalOp::Join(op) => {
             let (first_next_index, nodes, edges) = graphviz_one(&op.lhs, index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.lhs.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {
@@ -160,8 +160,8 @@ fn graphviz_one(
             }
 
             let (next_index, nodes, edges) = graphviz_one(&op.rhs, first_next_index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.rhs.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {
@@ -191,8 +191,8 @@ fn graphviz_one(
         }
         RelationalOp::SetOperation(op) => {
             let (first_next_index, nodes, edges) = graphviz_one(&op.lhs, index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.lhs.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {
@@ -200,8 +200,8 @@ fn graphviz_one(
             }
 
             let (next_index, nodes, edges) = graphviz_one(&op.rhs, first_next_index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.rhs.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {
@@ -217,8 +217,8 @@ fn graphviz_one(
         }
         RelationalOp::Sink(op) => {
             let (next_index, nodes, edges) = graphviz_one(&op.source, index + 1);
-            node_map.extend(nodes.into_iter());
-            edge_vec.extend(edges.into_iter());
+            node_map.extend(nodes);
+            edge_vec.extend(edges);
             if let Some((source_index, _)) = node_map.get(op.source.as_ref()) {
                 edge_vec.push((index, *source_index));
             } else {

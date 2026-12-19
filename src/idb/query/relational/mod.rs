@@ -7,15 +7,15 @@
 //!
 
 use crate::{
-    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef,
     edb::{Attribute, Constant, Schema},
     error::{
-        Error, Result, attribute_index_invalid, incompatible_types, nullary_facts_not_allowed,
+        attribute_index_invalid, incompatible_types, nullary_facts_not_allowed, Error, Result,
     },
     idb::{
-        Atom, Comparison, ComparisonOperator, Rule, Term, Variable,
         query::{Row, View},
+        Atom, Comparison, ComparisonOperator, Rule, Term, Variable,
     },
+    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef,
 };
 use paste::paste;
 use regex::Regex;
@@ -327,7 +327,8 @@ impl RelationalOp {
             for (comparison, comparison_negated) in &arithmetic {
                 trace!(
                     "compile_rule > atom > comparison {:?} (negated {})",
-                    comparison, comparison_negated
+                    comparison,
+                    comparison_negated
                 );
                 if let Err(e) = comparison.sanity_check() {
                     warn!(
@@ -915,6 +916,9 @@ mod tests {
     use crate::idb::{Atom, Comparison, ComparisonOperator, Literal, Rule, Term, Variable};
     use std::str::FromStr;
 
+    #[cfg(feature = "graphviz")]
+    use crate::idb::query::relational::graph::relational_to_graphviz;
+
     #[test]
     fn test_compile_rule_with_theta_join() {
         let head = Atom::new(
@@ -959,7 +963,7 @@ mod tests {
         println!("<<< {:#?}", relational);
 
         #[cfg(feature = "graphviz")]
-        println!("{}", relational.to_graphviz_string().unwrap());
+        println!("{}", relational_to_graphviz(&relational).unwrap());
 
         assert_eq!(
             relational.to_string(),

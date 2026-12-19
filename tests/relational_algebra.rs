@@ -1,16 +1,16 @@
 use asdi::{
     edb::{Predicate, PredicateRef},
-    features::{FEATURE_NEGATION, FeatureSet},
+    features::{FeatureSet, FEATURE_NEGATION},
     idb::{
-        Atom, Comparison, ComparisonOperator, Literal, Rule, Term, Variable,
-        query::relational::RelationalOp,
+        query::relational::RelationalOp, Atom, Comparison, ComparisonOperator, Literal, Rule, Term,
+        Variable,
     },
     parse::parse_str,
 };
 use std::str::FromStr;
 
 #[cfg(feature = "graphviz")]
-use asdi::idb::query::relational::program_to_graphviz;
+use asdi::idb::query::relational::graph::{program_to_graphviz, relational_to_graphviz};
 
 #[test]
 fn test_compile_atom_constants() {
@@ -212,7 +212,7 @@ fn test_compile_rule_two() {
     let relational = RelationalOp::compile_rule(&rule).unwrap();
     println!("<<< {}", relational);
     #[cfg(feature = "graphviz")]
-    println!("{}", relational.to_graphviz_string().unwrap());
+    println!("{}", relational_to_graphviz(&relational).unwrap());
     assert_eq!(
         relational.to_string(),
         "path ≔ Π[X, Y]((path) ⨝  (edge))".to_string()
@@ -263,7 +263,7 @@ fn test_compile_rule_two_with_rule() {
     let relational = RelationalOp::compile_rule(&rule).unwrap();
     println!("<<< {}", relational);
     #[cfg(feature = "graphviz")]
-    println!("{}", relational.to_graphviz_string().unwrap());
+    println!("{}", relational_to_graphviz(&relational).unwrap());
     assert_eq!(
         relational.to_string(),
         "path ≔ Π[X, Y]((σ[0!=101](path)) ⨝  (σ[1!=101](edge)))".to_string()
