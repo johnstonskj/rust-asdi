@@ -1,20 +1,21 @@
-/*!
-This module provides the trait [Typesetter](trait.Typesetter.html), and implementation
+//!
+//! This module provides the trait [Typesetter](trait.Typesetter.html), and implementation
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/visitor.svg)
+//!
+//! TBD
+//!
+//! # Example
+//!
+//! TBD
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/visitor.svg)
-
-TBD
-
-# Example
-
-TBD
-
-*/
-
-use crate::edb::Fact;
-use crate::error::Result;
-use crate::idb::{query::Query, Rule};
-use crate::{Collection, Program, ProgramCore, QuerySet, Relation, RuleSet};
+use crate::{
+    Collection, Program, ProgramCore, QuerySet, Relation, RuleSet,
+    edb::Fact,
+    error::Result,
+    idb::{Rule, query::Query},
+};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants
@@ -110,25 +111,25 @@ pub fn visit_program(program: &Program, visitor: &impl ProgramVisitor) -> Result
     }
 
     let rules = program.rules();
-    if !rules.is_empty() {
-        if let Some(rule_visitor) = visitor.rule_visitor() {
-            rule_visitor.start_rules(rules)?;
-            for rule in rules.iter() {
-                rule_visitor.rule(rule)?;
-            }
-            rule_visitor.end_rules(rules)?;
+    if !rules.is_empty()
+        && let Some(rule_visitor) = visitor.rule_visitor()
+    {
+        rule_visitor.start_rules(rules)?;
+        for rule in rules.iter() {
+            rule_visitor.rule(rule)?;
         }
+        rule_visitor.end_rules(rules)?;
     }
 
     let queries = program.queries();
-    if !queries.is_empty() {
-        if let Some(query_visitor) = visitor.query_visitor() {
-            query_visitor.start_queries(queries)?;
-            for query in queries.iter() {
-                query_visitor.query(query)?;
-            }
-            query_visitor.end_queries(queries)?;
+    if !queries.is_empty()
+        && let Some(query_visitor) = visitor.query_visitor()
+    {
+        query_visitor.start_queries(queries)?;
+        for query in queries.iter() {
+            query_visitor.query(query)?;
         }
+        query_visitor.end_queries(queries)?;
     }
 
     visitor.end_program(program)
@@ -139,7 +140,7 @@ pub fn visit_program(program: &Program, visitor: &impl ProgramVisitor) -> Result
 // ------------------------------------------------------------------------------------------------
 
 mod latex;
-pub use latex::{make_latex_writer, LatexFormatter};
+pub use latex::{LatexFormatter, make_latex_writer};
 
 mod native;
-pub use native::{make_native_writer, NativeFormatter};
+pub use native::{NativeFormatter, make_native_writer};

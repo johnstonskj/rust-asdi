@@ -1,6 +1,8 @@
-use asdi::edb::{Constant, Predicate};
-use asdi::idb::Variable;
-use asdi::AttributeName;
+use asdi::{
+    AttributeName,
+    edb::{Constant, Predicate},
+    idb::Variable,
+};
 use proptest::proptest;
 use std::str::FromStr;
 

@@ -1,10 +1,11 @@
-/*!
-TBD
- */
+//!
+//! TBD
+//!
 
-use crate::edb::Attribute;
-use crate::idb::query::relational::Criteria;
-use crate::idb::Variable;
+use crate::{
+    edb::Attribute,
+    idb::{Variable, query::relational::Criteria},
+};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants

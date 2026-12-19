@@ -1,10 +1,10 @@
-/*!
-This module provides the `Feature` and `FeatureSet` types that allow programs to support specific
-extensions to Datalog.
-
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/features.svg)
-
-*/
+//!
+//! This module provides the `Feature` and `FeatureSet` types that allow programs to support specific
+//! extensions to Datalog.
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/features.svg)
+//!
+//!
 
 use crate::syntax::{
     CHAR_COMMA, CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, COMMA_SEPARATOR,

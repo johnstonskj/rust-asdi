@@ -2,12 +2,14 @@
 //! stratified evaluator. These exercise the anti-join code path added in the
 //! Round 2 work.
 
-use asdi::edb::Predicate;
-use asdi::features::{FeatureSet, FEATURE_NEGATION};
-use asdi::idb::eval::{Evaluator, StratifiedEvaluator};
-use asdi::idb::query::{Queryable, Row};
-use asdi::parse::parse_str_with_features;
-use asdi::Collection;
+use asdi::{
+    Collection,
+    edb::Predicate,
+    features::{FEATURE_NEGATION, FeatureSet},
+    idb::eval::{Evaluator, StratifiedEvaluator},
+    idb::query::{Queryable, Row},
+    parse::parse_str_with_features,
+};
 use std::str::FromStr;
 
 mod common;
@@ -106,7 +108,9 @@ keep(X) :- candidate(X), NOT excluded(X).
 "#;
 
     let features = FeatureSet::default().add_support_for(&FEATURE_NEGATION);
-    let program = parse_str_with_features(SRC, features).unwrap().into_parsed();
+    let program = parse_str_with_features(SRC, features)
+        .unwrap()
+        .into_parsed();
 
     let derived = StratifiedEvaluator::default()
         .inference(&program)
@@ -146,7 +150,9 @@ quiet(X) :- person(X), NOT likes(X, "noise").
 "#;
 
     let features = FeatureSet::default().add_support_for(&FEATURE_NEGATION);
-    let program = parse_str_with_features(SRC, features).unwrap().into_parsed();
+    let program = parse_str_with_features(SRC, features)
+        .unwrap()
+        .into_parsed();
     let derived = StratifiedEvaluator::default().inference(&program).unwrap();
 
     let p_quiet = Predicate::from_str("quiet").unwrap();
@@ -179,7 +185,9 @@ keep(X) :- candidate(X), NOT excluded(X).
 "#;
 
     let features = FeatureSet::default().add_support_for(&FEATURE_NEGATION);
-    let program = parse_str_with_features(SRC, features).unwrap().into_parsed();
+    let program = parse_str_with_features(SRC, features)
+        .unwrap()
+        .into_parsed();
     let derived = StratifiedEvaluator::default().inference(&program).unwrap();
 
     let query = program.queries().iter().next().unwrap();

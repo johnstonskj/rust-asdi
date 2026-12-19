@@ -1,7 +1,7 @@
-use asdi::edb::io::csv::Options as CsvOptions;
-use asdi::edb::io::json::Options as JsonOptions;
-use asdi::edb::io::{print_relation, Format};
-use asdi::{Collection, ProgramCore};
+use asdi::{
+    Collection, ProgramCore,
+    edb::io::{Format, csv::Options as CsvOptions, json::Options as JsonOptions, print_relation},
+};
 
 pub mod common;
 use common::make_and_evaluate_ancestors;

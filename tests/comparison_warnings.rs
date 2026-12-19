@@ -3,8 +3,7 @@
 //! `WARN_ARITHMETIC_LITERAL_IS_ALWAYS_TRUE/FALSE`.
 
 use asdi::idb::{Comparison, ComparisonOperator, Term, Variable};
-use std::rc::Rc;
-use std::str::FromStr;
+use std::{rc::Rc, str::FromStr};
 
 /// `X = X` used to be `Err(comparison_is_always_true(...))`. It's a warning
 /// now, so `Comparison::new` returns `Ok`.

@@ -1,20 +1,26 @@
-/*!
-This module provides the [Query] type that represents a query goal as well as the [View] and [Row].
-types used to return query results.
+//!
+//! This module provides the [Query] type that represents a query goal as well as the [View] and [Row].
+//! types used to return query results.
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/idb_query.svg)
+//!
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/idb_query.svg)
-
- */
-
-use self::relational::{FactOps, Projection, RelationOps, Selection};
-use crate::edb::{Attribute, AttributeIndex, AttributeKind, Constant, Fact, Schema};
-use crate::error::{invalid_value, Result};
-use crate::idb::{Atom, Term, Variable};
-use crate::syntax::{CHAR_PERIOD, QUERY_ASCII_PREFIX};
-use crate::{Collection, IndexedCollection, PredicateRef};
-use std::collections::HashSet;
-use std::fmt::{Debug, Display, Formatter};
-use std::hash::Hash;
+use crate::{
+    Collection, IndexedCollection, PredicateRef,
+    edb::{Attribute, AttributeIndex, AttributeKind, Constant, Fact, Schema},
+    error::{Result, invalid_value},
+    idb::{
+        Atom, Term, Variable,
+        query::relational::{FactOps, Projection, RelationOps, Selection},
+    },
+    syntax::{CHAR_PERIOD, QUERY_ASCII_PREFIX},
+};
+use std::{
+    collections::HashSet,
+    fmt::{Debug, Display, Formatter},
+    hash::Hash,
+};
 use tracing::{error, trace};
 
 // ------------------------------------------------------------------------------------------------
@@ -135,8 +141,8 @@ impl QuerySet {
 #[cfg(feature = "tabular")]
 impl Display for View {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        use prettytable::format::Alignment;
         use prettytable::Table;
+        use prettytable::format::Alignment;
         use prettytable::{Attr, Cell};
 
         let mut table = Table::new();

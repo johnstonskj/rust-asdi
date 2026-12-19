@@ -1,10 +1,10 @@
-use asdi::edb::{Constant, Predicate};
-use asdi::idb::query::Queryable;
-use asdi::idb::{Atom, Term};
-use asdi::parse::parse_str;
-use asdi::ProgramCore;
-use std::rc::Rc;
-use std::str::FromStr;
+use asdi::{
+    ProgramCore,
+    edb::{Constant, Predicate},
+    idb::{Atom, Term, query::Queryable},
+    parse::parse_str,
+};
+use std::{rc::Rc, str::FromStr};
 
 #[test]
 fn test_simple_query() {
@@ -22,7 +22,7 @@ mortal(X) <- human(X).
     .into_parsed();
 
     println!("{:#?}", program);
-    println!("{}", program.to_string());
+    println!("{}", program);
 
     let human = Rc::new(Predicate::from_str("human").unwrap());
 

@@ -1,9 +1,9 @@
 use crate::edb::{Attribute, Constant, Predicate, RelationSet};
 use crate::error::{
-    constraint_violated, language_feature_disabled, relation_does_not_exist, Result,
+    Result, constraint_violated, language_feature_disabled, relation_does_not_exist,
 };
 use crate::features::FEATURE_COMPARISONS;
-use crate::idb::eval::{strata::StratifiedProgram, Evaluator};
+use crate::idb::eval::{Evaluator, strata::StratifiedProgram};
 use crate::idb::query::{Queryable, Row, View};
 use crate::idb::{Atom, Literal, Rule, RuleForm, Term, Variable};
 use crate::{Collection, IndexedCollection, Labeled, Program, ProgramCore};
@@ -137,7 +137,10 @@ fn infer_stratum(program: &impl ProgramCore, prior_idb: &RelationSet) -> Result<
             new_delta.flat_count()
         );
         if new_delta.flat_count() == 0 {
-            trace!("infer_stratum > fixpoint reached after {} pass(es)", pass + 1);
+            trace!(
+                "infer_stratum > fixpoint reached after {} pass(es)",
+                pass + 1
+            );
             return Ok(stratum_delta);
         }
         stratum_delta.merge_from(new_delta.clone())?;
@@ -325,15 +328,15 @@ fn check_constraints(program: &Program, accumulated: &RelationSet) -> Result<()>
             continue;
         }
         let body = evaluate_body(rule, program.extensional(), accumulated, None)?;
-        if let Some(view) = body {
-            if !view.is_empty() {
-                trace!(
-                    "check_constraints > VIOLATION: `{}` had {} satisfying binding(s)",
-                    rule,
-                    view.len()
-                );
-                return Err(constraint_violated(rule.to_string()));
-            }
+        if let Some(view) = body
+            && !view.is_empty()
+        {
+            trace!(
+                "check_constraints > VIOLATION: `{}` had {} satisfying binding(s)",
+                rule,
+                view.len()
+            );
+            return Err(constraint_violated(rule.to_string()));
         }
     }
     Ok(())
@@ -378,17 +381,17 @@ fn evaluate_body(
         // join (it adds no columns/bindings); if it isn't, the
         // conjunction is unsatisfiable and the rule contributes
         // nothing.
-        if let Some(atom) = lit.as_relational() {
-            if atom.is_existential() {
-                let (edb, idb) = match delta_substitute {
-                    Some((k, delta)) if k == idx => (extensional, delta),
-                    _ => (extensional, intensional),
-                };
-                if !ground_atom_present(edb, atom)? && !ground_atom_present(idb, atom)? {
-                    return Ok(None);
-                }
-                continue;
+        if let Some(atom) = lit.as_relational()
+            && atom.is_existential()
+        {
+            let (edb, idb) = match delta_substitute {
+                Some((k, delta)) if k == idx => (extensional, delta),
+                _ => (extensional, intensional),
+            };
+            if !ground_atom_present(edb, atom)? && !ground_atom_present(idb, atom)? {
+                return Ok(None);
             }
+            continue;
         }
 
         // If this is the position we've been asked to delta-substitute,
@@ -476,11 +479,7 @@ fn view_for_literal(
     resolve_atom(atom, extensional, intensional)
 }
 
-fn resolve_atom(
-    atom: &Atom,
-    extensional: &RelationSet,
-    intensional: &RelationSet,
-) -> Result<View> {
+fn resolve_atom(atom: &Atom, extensional: &RelationSet, intensional: &RelationSet) -> Result<View> {
     if let Some(view) = extensional.query_atom(atom)? {
         trace!("resolve_atom > {} ← extensional", atom.label());
         return Ok(view);

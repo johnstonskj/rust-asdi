@@ -1,12 +1,12 @@
 use crate::edb::Constant;
-use crate::error::{language_feature_disabled, Result};
+use crate::error::{Result, language_feature_disabled};
 use crate::features::{FEATURE_COMPARISONS, FEATURE_NEGATION};
 use crate::idb::eval::Evaluator;
 use crate::idb::query::{Queryable, View};
 use crate::idb::{Atom, Term};
 use crate::{
-    relation_does_not_exist, Collection, IndexedCollection, Labeled, MaybePositive, Program,
-    ProgramCore, RelationSet, RuleForm, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION,
+    Collection, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION, IndexedCollection, Labeled,
+    MaybePositive, Program, ProgramCore, RelationSet, RuleForm, relation_does_not_exist,
 };
 use tracing::trace;
 

@@ -1,8 +1,12 @@
-use asdi::edb::Predicate;
-use asdi::idb::eval::{Evaluator, StratifiedEvaluator};
-use asdi::idb::query::{Query, Queryable};
-use asdi::parse::parse_str;
-use asdi::{Collection, ProgramCore};
+use asdi::{
+    Collection, ProgramCore,
+    edb::Predicate,
+    idb::{
+        eval::{Evaluator, StratifiedEvaluator},
+        query::{Query, Queryable},
+    },
+    parse::parse_str,
+};
 use std::str::FromStr;
 
 #[test]

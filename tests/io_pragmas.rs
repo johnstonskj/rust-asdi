@@ -1,6 +1,4 @@
-use asdi::edb::io::Format;
-use asdi::parse::parse_str;
-use asdi::ProgramCore;
+use asdi::{ProgramCore, edb::io::Format, parse::parse_str};
 use std::path::PathBuf;
 
 #[test]

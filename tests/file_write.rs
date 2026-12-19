@@ -1,7 +1,10 @@
-use asdi::edb::io::csv::Options as CsvOptions;
-use asdi::edb::io::json::Options as JsonOptions;
-use asdi::edb::io::{write_relation, FilePragma, Format};
-use asdi::{Collection, ProgramCore};
+use asdi::{
+    Collection, ProgramCore,
+    edb::io::{
+        FilePragma, Format, csv::Options as CsvOptions, json::Options as JsonOptions,
+        write_relation,
+    },
+};
 use std::path::PathBuf;
 
 pub mod common;

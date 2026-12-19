@@ -1,28 +1,32 @@
-use crate::edb::io::{string_to_format, FilePragma, Format};
-use crate::edb::{Attribute, AttributeIndex, AttributeKind, Constant, Predicate};
-use crate::error::{
-    attribute_does_not_exist, attribute_index_invalid, invalid_value, language_feature_disabled,
-    Error, Result, SourceLocation,
+use crate::{
+    Collection, IndexedCollection, Program, ProgramCore,
+    edb::{
+        Attribute, AttributeIndex, AttributeKind, Constant, Predicate,
+        io::{FilePragma, Format, string_to_format},
+    },
+    error,
+    error::{
+        Error, Result, SourceLocation, attribute_does_not_exist, attribute_index_invalid,
+        invalid_value, language_feature_disabled,
+    },
+    features::{
+        FEATURE_COMPARISONS, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION, FEATURE_EXTENDED_NUMERICS,
+        FEATURE_FUNCTIONAL_DEPENDENCIES, FEATURE_NEGATION, Feature, FeatureSet,
+    },
+    idb::{Atom, Comparison, ComparisonOperator, Literal, Rule as DlRule, Term, query::Query},
+    parse::Parsed,
+    relation_does_not_exist,
+    syntax::{
+        TYPE_NAME_CONST_BOOLEAN, TYPE_NAME_CONST_FLOAT, TYPE_NAME_CONST_INTEGER,
+        TYPE_NAME_CONST_STRING,
+    },
 };
-use crate::features::{
-    Feature, FeatureSet, FEATURE_COMPARISONS, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION,
-    FEATURE_EXTENDED_NUMERICS, FEATURE_FUNCTIONAL_DEPENDENCIES, FEATURE_NEGATION,
+use pest::{
+    Parser, Span,
+    iterators::{Pair, Pairs},
 };
-use crate::idb::{
-    query::Query, Atom, Comparison, ComparisonOperator, Literal, Rule as DlRule, Term,
-};
-use crate::parse::Parsed;
-use crate::syntax::{
-    TYPE_NAME_CONST_BOOLEAN, TYPE_NAME_CONST_FLOAT, TYPE_NAME_CONST_INTEGER,
-    TYPE_NAME_CONST_STRING,
-};
-use crate::{error, relation_does_not_exist, Collection, IndexedCollection, Program, ProgramCore};
-use pest::iterators::{Pair, Pairs};
-use pest::{Parser, Span};
 use pest_derive::Parser;
-use std::fmt::Debug;
-use std::path::PathBuf;
-use std::str::FromStr;
+use std::{fmt::Debug, path::PathBuf, str::FromStr};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants
@@ -517,10 +521,7 @@ const PRAGMA_NAME_TO_FEATURE: &[(&str, &Feature)] = &[
     ("extended_numerics", &FEATURE_EXTENDED_NUMERICS),
 ];
 
-fn parse_decl_pragma_pragma(
-    mut input_pairs: Pairs<'_, Rule>,
-    program: &mut Program,
-) -> Result<()> {
+fn parse_decl_pragma_pragma(mut input_pairs: Pairs<'_, Rule>, program: &mut Program) -> Result<()> {
     // Grammar: `keyword_pragma ~ predicate ~ ( EQUALS ~ constant )?`.
     // The `keyword_pragma` is silent, so the first inner pair is the
     // `predicate` carrying the pragma name; an optional `constant`
@@ -563,13 +564,13 @@ fn parse_decl_pragma_pragma(
                 return Err(invalid_value(
                     "string",
                     &format!("{} (expected a quoted URI string)", other),
-                ))
+                ));
             }
             None => {
                 return Err(invalid_value(
                     "string",
                     "<missing> (.pragma base requires a `= \"<uri>\"` value)",
-                ))
+                ));
             }
         },
         // `.pragma results = tabular.` (or `native`, …)
@@ -579,17 +580,12 @@ fn parse_decl_pragma_pragma(
             // identifiers also round-trip through `Constant::String`
             // via the unquoted-string production, so this is just
             // belt-and-braces.
-            Some(other) => {
-                return Err(invalid_value(
-                    "identifier-string",
-                    &format!("{}", other),
-                ))
-            }
+            Some(other) => return Err(invalid_value("identifier-string", &format!("{}", other))),
             None => {
                 return Err(invalid_value(
                     "identifier-string",
                     "<missing> (.pragma results requires a value)",
-                ))
+                ));
             }
         },
         // 3. Unknown name. In strict mode this would be an error; for
@@ -597,10 +593,7 @@ fn parse_decl_pragma_pragma(
         // warning.
         other => {
             if program.is_strict() {
-                return Err(invalid_value(
-                    "known pragma name",
-                    other,
-                ));
+                return Err(invalid_value("known pragma name", other));
             }
             tracing::warn!(
                 "Unknown pragma `.pragma {}{}` — ignoring (enable strict mode to make this an error).",
@@ -667,7 +660,12 @@ fn parse_decl_file_io(
     // *real* URI schemes (file://, https://, …) is tracked in §1.6;
     // for now "resolve relative to base" is plain `PathBuf::join`.
     let cwd = std::env::current_dir()?;
-    let resolved_path = resolve_io_path(&raw_pragma.uri, base_uri.as_deref(), base_path.as_ref(), &cwd);
+    let resolved_path = resolve_io_path(
+        &raw_pragma.uri,
+        base_uri.as_deref(),
+        base_path.as_ref(),
+        &cwd,
+    );
 
     let relations = if input {
         program.extensional_mut()

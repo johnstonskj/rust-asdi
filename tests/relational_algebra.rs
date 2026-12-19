@@ -1,11 +1,16 @@
-use asdi::edb::{Predicate, PredicateRef};
-use asdi::features::{FeatureSet, FEATURE_NEGATION};
+use asdi::{
+    edb::{Predicate, PredicateRef},
+    features::{FEATURE_NEGATION, FeatureSet},
+    idb::{
+        Atom, Comparison, ComparisonOperator, Literal, Rule, Term, Variable,
+        query::relational::RelationalOp,
+    },
+    parse::parse_str,
+};
+use std::str::FromStr;
+
 #[cfg(feature = "graphviz")]
 use asdi::idb::query::relational::program_to_graphviz;
-use asdi::idb::query::relational::RelationalOp;
-use asdi::idb::{Atom, Comparison, ComparisonOperator, Literal, Rule, Term, Variable};
-use asdi::parse::parse_str;
-use std::str::FromStr;
 
 #[test]
 fn test_compile_atom_constants() {

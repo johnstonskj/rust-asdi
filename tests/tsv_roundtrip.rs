@@ -2,12 +2,18 @@
 //! the datalog spec. These tests prove the format short-name resolves
 //! correctly, the writer emits tabs, and a write→read round-trip works.
 
-use asdi::edb::io::csv::{Options as CsvOptions, PRAGMA_ID_TSV};
-use asdi::edb::io::{read_relation, write_relation, FilePragma, Format};
-use asdi::edb::Predicate;
-use asdi::{Collection, ProgramCore};
-use std::path::PathBuf;
-use std::str::FromStr;
+use asdi::{
+    Collection, ProgramCore,
+    edb::{
+        Predicate,
+        io::{
+            FilePragma, Format,
+            csv::{Options as CsvOptions, PRAGMA_ID_TSV},
+            read_relation, write_relation,
+        },
+    },
+};
+use std::{path::PathBuf, str::FromStr};
 
 pub mod common;
 use common::make_and_evaluate_ancestors;

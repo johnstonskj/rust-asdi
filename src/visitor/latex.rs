@@ -1,27 +1,26 @@
-/*!
-This module provides the trait [Typesetter](trait.Typesetter.html), and implementation
-[LatexTypesetter](struct.LatexTypesetter.html) to allow more detailed output of a program's
-source according to different documentation tools.
+//!
+//! This module provides the trait [Typesetter](trait.Typesetter.html), and implementation
+//! [LatexTypesetter](struct.LatexTypesetter.html) to allow more detailed output of a program's
+//! source according to different documentation tools.
+//!
+//! TBD
+//!
+//! # Example
+//!
+//! TBD
+//!
 
-TBD
-
-# Example
-
-TBD
-
-*/
-
-use crate::edb::{Constant, Fact};
-use crate::error::Result;
-use crate::idb::{query::Query, Atom, ComparisonOperator, Literal, LiteralInner, Rule, Term};
-use crate::syntax::{
-    CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, COMMA_SEPARATOR, DISJUNCTION_UNICODE_SYMBOL,
+use crate::{
+    Collection, Labeled, MaybePositive, Program,
+    edb::{Constant, Fact},
+    error::Result,
+    idb::{Atom, ComparisonOperator, Literal, LiteralInner, Rule, Term, query::Query},
+    syntax::{
+        CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, COMMA_SEPARATOR, DISJUNCTION_UNICODE_SYMBOL,
+    },
+    visitor::{ProgramVisitor, ProgramWriter, QueryVisitor, RelationVisitor, RuleVisitor},
 };
-use crate::visitor::{ProgramVisitor, ProgramWriter, QueryVisitor, RelationVisitor, RuleVisitor};
-use crate::{Collection, Labeled, MaybePositive, Program};
-use std::cell::RefCell;
-
-use std::io::Write;
+use std::{cell::RefCell, io::Write};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants

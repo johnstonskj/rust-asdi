@@ -22,12 +22,14 @@
 //! the feature flag — they're separately gated — so we don't exercise
 //! it in this file.
 
-use asdi::features::{
-    FEATURE_COMPARISONS, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION, FEATURE_EXTENDED_NUMERICS,
-    FEATURE_NEGATION,
+use asdi::{
+    ProgramCore,
+    features::{
+        FEATURE_COMPARISONS, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION, FEATURE_EXTENDED_NUMERICS,
+        FEATURE_NEGATION,
+    },
+    parse::parse_str,
 };
-use asdi::parse::parse_str;
-use asdi::ProgramCore;
 
 /// `.pragma negation.` enables FEATURE_NEGATION on the program.
 #[test]

@@ -1,6 +1,8 @@
-use asdi::edb::Attribute;
-use asdi::idb::{query::Query, Atom, Term};
-use asdi::Program;
+use asdi::{
+    Program,
+    edb::Attribute,
+    idb::{Atom, Term, query::Query},
+};
 
 pub mod common;
 use common::assert_eq_by_line;

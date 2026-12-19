@@ -1,32 +1,31 @@
-/*!
-This module provides the type [`Parsed`] that contains a program parsed from the text representation
-as well as the [`parse_file`], [`parse_str`], and [`parse_str_with_features`] functions.
+//!
+//! This module provides the type [`Parsed`] that contains a program parsed from the text representation
+//! as well as the [`parse_file`], [`parse_str`], and [`parse_str_with_features`] functions.
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/parse.svg)
+//!
+//! TBD
+//!
+//! # Example
+//!
+//! ```rust
+//! use asdi::parse::parse_file;
+//!
+//! match parse_file("examples/rdfs.dl") {
+//!     Err(e) => eprintln!("{}", e),
+//!     Ok(parsed) => {
+//!         let program = parsed.into_parsed();
+//!         println!("{}", program);
+//!     }
+//! }
+//! ```
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/parse.svg)
-
-TBD
-
-# Example
-
-```rust
-use asdi::parse::parse_file;
-
-match parse_file("examples/rdfs.dl") {
-    Err(e) => eprintln!("{}", e),
-    Ok(parsed) => {
-        let program = parsed.into_parsed();
-        println!("{}", program);
-    }
-}
-```
-
-*/
-
-use crate::error::Result;
-use crate::features::FeatureSet;
-use crate::Program;
-use std::fs::read_to_string;
-use std::path::{Path, PathBuf};
+use crate::{Program, error::Result, features::FeatureSet};
+use std::{
+    fs::read_to_string,
+    path::{Path, PathBuf},
+};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants

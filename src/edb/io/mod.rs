@@ -1,14 +1,15 @@
-/*!
-This module provides the set of types that are used to implement formatted input/output operations
-for [Relation]s.
+//!
+//! This module provides the set of types that are used to implement formatted input/output
+//! operations for [Relation]s.
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/edb_io.svg)
+//!
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/edb_io.svg)
-
-*/
-
-use crate::error;
-use crate::error::{serialization_operation_unsupported, Result};
-use crate::Relation;
+use crate::{
+    Relation,
+    error::{self, Result, serialization_operation_unsupported},
+};
 use std::path::{Path, PathBuf};
 
 // ------------------------------------------------------------------------------------------------

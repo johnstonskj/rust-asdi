@@ -9,9 +9,11 @@
 //!   - `\u{XX}` (2 hex) parsed (it shouldn't — spec requires exactly 4 or 8).
 //!   - **All** escapes were stored verbatim with the backslash, never decoded.
 
-use asdi::edb::{Constant, Predicate};
-use asdi::parse::parse_str;
-use asdi::{Collection, ProgramCore};
+use asdi::{
+    Collection, ProgramCore,
+    edb::{Constant, Predicate},
+    parse::parse_str,
+};
 use std::str::FromStr;
 
 /// Parse a one-fact program `p("<body>")` and return the decoded string.
@@ -23,11 +25,10 @@ fn parse_string_fact(body: &str) -> String {
     let p = Predicate::from_str("p").unwrap();
     let relation = program.extensional().get(&p).unwrap();
     let fact = relation.iter().next().expect("one fact");
-    let result = match fact.iter().next().unwrap() {
+    match fact.iter().next().unwrap() {
         Constant::String(s) => s.clone(),
         other => panic!("expected string constant, got {:?}", other),
-    };
-    result
+    }
 }
 
 fn parse_fails(body: &str) {

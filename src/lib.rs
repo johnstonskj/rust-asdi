@@ -1,171 +1,130 @@
-/*!
-Another Simplistic [Datalog](https://en.wikipedia.org/wiki/Datalog) Implementation (ASDI), in Rust.
+//!
+//! Another Simplistic [Datalog](https://en.wikipedia.org/wiki/Datalog) Implementation (ASDI), in Rust.
+//!
+//! This package provides a data model to represent [Datalog](https://en.wikipedia.org/wiki/Datalog)
+//! programs in memory, a parser for the textual representation, and some evaluation implementations.
+//!
+//! For more information see the [ASDI book](https://simonkjohnston.life/rust-asdi/).
+//!
+//! # Library Overview
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/top.svg)
+//!
+//! # Library features
+//!
+//! The library has a number of features, most of which are **opt-out** as they are included in the
+//! `default` feature.
+//!
+//! | Feature    | Default      | Enables                                                       |
+//! |------------|--------------|---------------------------------------------------------------|
+//! | `graphviz` | Yes          | Graph representation for dependency graphs and stratification |
+//! | `parser`   | Yes          | Parsing of textual representation                             |
+//! | `tabular`  | Yes          | Tabular output for views                                      |
+//! | `io`       | Yes          | collects all the common I/O formats                           |
+//! | `io_csv`   | _Indirectly_ | Delimited line format support                                 |
+//! | `io_json`  | _Indirectly_ | JSON format support                                           |
+//! | `io_text`  | _Indirectly_ | Native text format (write only) support                       |
+//!
+//! # Example
+//!
+//! The following program is the classical syllogism example, in the text representation.
+//!
+//! ```datalog
+//! human("Socrates").
+//!
+//! mortal(X) <- human(X).
+//!
+//! ?- mortal("Socrates").
+//! ```
+//!
+//! Note in this example we allow the parser to identify the schema for the relations `human` and
+//! `mortal` rather than using the pragmas `assert` and `infer`.
+//!
+//! The following is the same example constructed via the ASDI library.
+//!
+//! ```rust
+//! use asdi::{NameReferenceSet, Program};
+//! use asdi::edb::{Attribute, Predicate};
+//! use asdi::idb::{Atom, Term, Variable};
+//! use std::str::FromStr;
+//!
+//! let mut syllogism = Program::default();
+//!
+//! let predicates = syllogism.predicates();
+//! let p_human = predicates.fetch("human").unwrap();
+//! let p_mortal = predicates.fetch("mortal").unwrap();
+//!
+//! let human = syllogism
+//!     .add_new_extensional_relation(p_human.clone(), vec![Attribute::string()])
+//!     .unwrap();
+//! human.add_as_fact(["Socrates".into()]).unwrap();
+//!
+//! let variables = syllogism.variables();
+//! let var_x: Term = variables.fetch("X").unwrap().into();
+//!
+//! syllogism
+//!     .add_new_pure_rule(
+//!         p_mortal.clone(),
+//!         [var_x.clone()],
+//!         [Atom::new(p_human, [var_x]).into()],
+//!     )
+//!     .unwrap();
+//!
+//! syllogism
+//!     .add_new_query(p_mortal, ["Socrates".into()])
+//!     .unwrap();
+//! ```
+//!
+//! The execution of this program will start with the goal query "_is Socrates mortal?_" and in
+//! doing so will evaluate the necessary rule and derive the relation _mortal_. The result is a
+//! boolean value denoting whether the goal is satisfied.
+//!
+//! ```text
+//! +------------+
+//! | _: boolean |
+//! +============+
+//! | true      |
+//! +------------+
+//! ```
+//!
+//! However, if we were to change the final query to replace the constant with a variable, as follows.
+//!
+//! ```datalog
+//! ?- mortal(X).
+//! ```
+//!
+//! The program will select all matching (in this case all) facts from the _mortal_ relation.
+//!
+//! ```text
+//! +------------+
+//! | X: string  |
+//! +============+
+//! | "Socrates" |
+//! +------------+
+//! ```
+//!
 
-This package provides a data model to represent [Datalog](https://en.wikipedia.org/wiki/Datalog)
-programs in memory, a parser for the textual representation, and some evaluation implementations.
-
-For more information see the [ASDI book](https://simonkjohnston.life/rust-asdi/).
-
-# Library Overview
-
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/top.svg)
-
-# Library features
-
-The library has a number of features, most of which are **opt-out** as they are included in the
-`default` feature.
-
-| Feature    | Default      | Enables                                                       |
-|------------|--------------|---------------------------------------------------------------|
-| `graphviz` | Yes          | Graph representation for dependency graphs and stratification |
-| `parser`   | Yes          | Parsing of textual representation                             |
-| `tabular`  | Yes          | Tabular output for views                                      |
-| `io`       | Yes          | collects all the common I/O formats                           |
-| `io_csv`   | _Indirectly_ | Delimited line format support                                 |
-| `io_json`  | _Indirectly_ | JSON format support                                           |
-| `io_text`  | _Indirectly_ | Native text format (write only) support                       |
-
-# Example
-
-The following program is the classical syllogism example, in the text representation.
-
-```datalog
-human("Socrates").
-
-mortal(X) <- human(X).
-
-?- mortal("Socrates").
-```
-
-Note in this example we allow the parser to identify the schema for the relations `human` and
-`mortal` rather than using the pragmas `assert` and `infer`.
-
-The following is the same example constructed via the ASDI library.
-
-```rust
-use asdi::{NameReferenceSet, Program};
-use asdi::edb::{Attribute, Predicate};
-use asdi::idb::{Atom, Term, Variable};
-use std::str::FromStr;
-
-let mut syllogism = Program::default();
-
-let predicates = syllogism.predicates();
-let p_human = predicates.fetch("human").unwrap();
-let p_mortal = predicates.fetch("mortal").unwrap();
-
-let human = syllogism
-    .add_new_extensional_relation(p_human.clone(), vec![Attribute::string()])
-    .unwrap();
-human.add_as_fact(["Socrates".into()]).unwrap();
-
-let variables = syllogism.variables();
-let var_x: Term = variables.fetch("X").unwrap().into();
-
-syllogism
-    .add_new_pure_rule(
-        p_mortal.clone(),
-        [var_x.clone()],
-        [Atom::new(p_human, [var_x]).into()],
-    )
-    .unwrap();
-
-syllogism
-    .add_new_query(p_mortal, ["Socrates".into()])
-    .unwrap();
-```
-
-The execution of this program will start with the goal query "_is Socrates mortal?_" and in
-doing so will evaluate the necessary rule and derive the relation _mortal_. The result is a
-boolean value denoting whether the goal is satisfied.
-
-```text
-+------------+
-| _: boolean |
-+============+
-| true      |
-+------------+
-```
-
-However, if we were to change the final query to replace the constant with a variable, as follows.
-
-```datalog
-?- mortal(X).
-```
-
-The program will select all matching (in this case all) facts from the _mortal_ relation.
-
-```text
-+------------+
-| X: string  |
-+============+
-| "Socrates" |
-+------------+
-```
-
-*/
-
-#![warn(
-    unknown_lints,
-    // ---------- Stylistic
-    absolute_paths_not_starting_with_crate,
-    elided_lifetimes_in_paths,
-    explicit_outlives_requirements,
-    macro_use_extern_crate,
-    nonstandard_style, /* group */
-    noop_method_call,
-    rust_2018_idioms,
-    single_use_lifetimes,
-    trivial_casts,
-    trivial_numeric_casts,
-    // ---------- Future
-    future_incompatible, /* group */
-    rust_2021_compatibility, /* group */
-    // ---------- Public
-    missing_debug_implementations,
-    // missing_docs,
-    unreachable_pub,
-    // ---------- Unsafe
-    unsafe_code,
-    unsafe_op_in_unsafe_fn,
-    // ---------- Unused
-    unused, /* group */
-)]
-#![deny(
-    // ---------- Public
-    exported_private_dependencies,
-    // `private_in_public` was removed in Rust 2024-era toolchains;
-    // replaced by the `unnameable_types` lint group. See RFC 2145.
-    // Keeping `exported_private_dependencies` covers the practical
-    // overlap.
-    // private_in_public, // <-- removed-lint, see comment
-    // ---------- Deprecated
-    anonymous_parameters,
-    bare_trait_objects,
-    ellipsis_inclusive_range_patterns,
-    // ---------- Unsafe
-    deref_nullptr,
-    drop_bounds,
-    dyn_drop,
-)]
-
-use crate::edb::{Attribute, Predicate, PredicateRef, Relation, RelationSet, Schema};
-use crate::error::{
-    extensional_predicate_in_rule_head, language_feature_unsupported, relation_does_not_exist,
-    Result,
+use crate::{
+    edb::{Attribute, Predicate, PredicateRef, Relation, RelationSet, Schema},
+    error::{
+        Result, extensional_predicate_in_rule_head, language_feature_unsupported,
+        relation_does_not_exist,
+    },
+    features::{FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION, FeatureSet},
+    idb::eval::{Evaluator, strata::PrecedenceGraph},
+    idb::query::{Query, QuerySet, Queryable, View},
+    idb::{Atom, Literal, Rule, RuleForm, RuleSet, Term, Variable, VariableRef},
+    visitor::{make_native_writer, write_program},
 };
-use crate::features::{FeatureSet, FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION};
-use crate::idb::eval::{strata::PrecedenceGraph, Evaluator};
-use crate::idb::query::{Query, QuerySet, Queryable, View};
-use crate::idb::{Atom, Literal, Rule, RuleForm, RuleSet, Term, Variable, VariableRef};
-use crate::visitor::{make_native_writer, write_program};
-use std::cell::RefCell;
-use std::collections::BTreeMap;
-use std::fmt::{Debug, Display, Formatter};
-use std::hash::Hash;
-use std::path::PathBuf;
-use std::rc::Rc;
-use std::str::FromStr;
+use std::{
+    cell::RefCell,
+    collections::BTreeMap,
+    fmt::{Debug, Display, Formatter},
+    hash::Hash,
+    path::PathBuf,
+    rc::Rc,
+    str::FromStr,
+};
 use tracing::info;
 
 // ------------------------------------------------------------------------------------------------

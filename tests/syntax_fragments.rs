@@ -1,5 +1,7 @@
-use asdi::features::{FeatureSet, FEATURE_NEGATION};
-use asdi::MaybePositive;
+use asdi::{
+    MaybePositive,
+    features::{FEATURE_NEGATION, FeatureSet},
+};
 
 mod common;
 use crate::common::{quick_program_check, quick_program_check_with_options};

@@ -1,7 +1,6 @@
-#[cfg(feature = "parser")]
+#![cfg(feature = "parser")]
 use asdi::parse::parse_str;
 
-#[cfg(feature = "parser")]
 #[test]
 fn test_wikipedia_example() {
     let program = parse_str(
@@ -17,7 +16,6 @@ ancestor(X, Y) ⟵ parent(X, Z) ∧ parent(Z, Y).
     assert!(program.is_ok());
 }
 
-#[cfg(feature = "parser")]
 #[test]
 fn test_sourceforge_example() {
     let program = parse_str(
@@ -35,7 +33,6 @@ path(X, Y) :- edge(X, Z), path(Z, Y).
     assert!(program.is_ok());
 }
 
-#[cfg(feature = "parser")]
 #[test]
 fn test_that_syllogism() {
     let program = parse_str(

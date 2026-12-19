@@ -55,14 +55,13 @@ pest = { version = "2.3", optional = true }
 pest_derive = { version = "2.3", optional = true }
 prettytable-rs = { version = "0.10", optional = true }
 structopt = { version = "0.3", optional = true }
-serde = "1.0"
 
 [dev-dependencies]
 criterion = { version = "0.8", features = ["html_reports"] }
 pretty_assertions = "1.2"
 proptest = "1.0"
 
-[workspace.lints.rust]
+[lints.rust]
 absolute_paths_not_starting_with_crate = "warn"
 anonymous_parameters = "deny"
 bare_trait_objects = "deny"
@@ -91,10 +90,10 @@ unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 unused = { level = "warn", priority = -1 }
 
-[workspace.lints.rustdoc]
+[lints.rustdoc]
 all = "warn"
 missing_crate_level_docs = "warn"
 broken_intra_doc_links = "warn"
 
-[workspace.lints.clippy]
+[lints.clippy]
 all = "warn"

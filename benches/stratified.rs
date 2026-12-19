@@ -1,6 +1,6 @@
 use asdi::idb::eval::StratifiedEvaluator;
-use criterion::{criterion_group, criterion_main, Criterion};
-use std::time::Duration;
+use core::time::Duration;
+use criterion::{Criterion, criterion_group, criterion_main};
 
 pub mod common;
 pub use common::*;

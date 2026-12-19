@@ -1,11 +1,6 @@
-/*!
-One-line description.
-
-More detailed description, with
-
-# Example
-
-*/
+//!
+//! One-line description.
+//!
 
 // ------------------------------------------------------------------------------------------------
 // Public Macros

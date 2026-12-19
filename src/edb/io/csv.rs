@@ -1,16 +1,22 @@
-/*!
-This module provides the both a [Reader] and [Writer] implementation for CSV files.
- */
+//!
+//! This module provides the both a [Reader] and [Writer] implementation for CSV files.
+//!
 
-use crate::edb::io::{Reader, Writer};
-use crate::edb::{AttributeKind, Constant, Fact};
-use crate::error::{fact_does_not_correspond_to_schema, Error, Result};
-use crate::syntax::{ANONYMOUS_COLUMN_NAME, COMMA_SEPARATOR};
-use crate::{Collection, Labeled, Relation};
+use crate::{
+    Collection, Labeled, Relation,
+    edb::{
+        AttributeKind, Constant, Fact,
+        io::{Reader, Writer},
+    },
+    error::{Error, Result, fact_does_not_correspond_to_schema},
+    syntax::{ANONYMOUS_COLUMN_NAME, COMMA_SEPARATOR},
+};
 use csv::{ReaderBuilder, Trim, WriterBuilder};
-use std::fs::File;
-use std::io::{BufReader, Write};
-use std::path::Path;
+use std::{
+    fs::File,
+    io::{BufReader, Write},
+    path::Path,
+};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants

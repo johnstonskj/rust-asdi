@@ -1,7 +1,7 @@
 use crate::common::quick_parser_check;
-use asdi::features::{FeatureSet, FEATURE_COMPARISONS, FEATURE_DISJUNCTION, FEATURE_NEGATION};
+use asdi::features::{FEATURE_COMPARISONS, FEATURE_DISJUNCTION, FEATURE_NEGATION, FeatureSet};
 
-mod common;
+pub mod common;
 
 #[test]
 fn parse_feature() {

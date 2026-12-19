@@ -11,9 +11,7 @@
 //! asserted is a no-op (not an error). Mixing terminators inside one
 //! relation is legal.
 
-use asdi::edb::Predicate;
-use asdi::parse::parse_str;
-use asdi::{Collection, ProgramCore};
+use asdi::{Collection, ProgramCore, edb::Predicate, parse::parse_str};
 use std::str::FromStr;
 
 fn fact_count(program: &asdi::Program, name: &str) -> usize {
@@ -107,7 +105,7 @@ fn relation_retract_api_round_trip() {
 
     let rel = program
         .extensional_mut()
-        .add_new_relation_from(pred.clone(), &[red.clone()])
+        .add_new_relation_from(pred.clone(), std::slice::from_ref(&red))
         .unwrap();
     assert!(rel.add_as_fact([red.clone()]).unwrap());
     assert_eq!(rel.iter().count(), 1);

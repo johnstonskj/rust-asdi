@@ -11,11 +11,13 @@
 //! would let you pick a smaller subset, but those are NP-hard and
 //! deliberately out of scope here.)
 
-use asdi::edb::Predicate;
-use asdi::features::{FeatureSet, FEATURE_DISJUNCTION};
-use asdi::idb::eval::{Evaluator, StratifiedEvaluator};
-use asdi::parse::parse_str_with_features;
-use asdi::{Collection};
+use asdi::{
+    Collection,
+    edb::Predicate,
+    features::{FEATURE_DISJUNCTION, FeatureSet},
+    idb::eval::{Evaluator, StratifiedEvaluator},
+    parse::parse_str_with_features,
+};
 use std::str::FromStr;
 
 fn evaluate(src: &str) -> asdi::edb::RelationSet {

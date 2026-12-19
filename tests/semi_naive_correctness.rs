@@ -6,11 +6,13 @@
 //! (recursion across multiple body atoms, multi-stratum negation), and
 //! assert the derived counts match what you'd compute by hand.
 
-use asdi::edb::Predicate;
-use asdi::features::{FeatureSet, FEATURE_NEGATION};
-use asdi::idb::eval::{Evaluator, StratifiedEvaluator};
-use asdi::parse::{parse_str, parse_str_with_features};
-use asdi::{Collection};
+use asdi::{
+    Collection,
+    edb::Predicate,
+    features::{FEATURE_NEGATION, FeatureSet},
+    idb::eval::{Evaluator, StratifiedEvaluator},
+    parse::{parse_str, parse_str_with_features},
+};
 use std::str::FromStr;
 
 /// Classic transitive closure on a 5-node path. The body has *two*
@@ -103,7 +105,9 @@ tc(X, Y) :- v(X), v(Y), NOT t(X, Y).
 "#;
 
     let features = FeatureSet::default().add_support_for(&FEATURE_NEGATION);
-    let program = parse_str_with_features(SRC, features).unwrap().into_parsed();
+    let program = parse_str_with_features(SRC, features)
+        .unwrap()
+        .into_parsed();
     let derived = StratifiedEvaluator::default().inference(&program).unwrap();
 
     let p_t = Predicate::from_str("t").unwrap();

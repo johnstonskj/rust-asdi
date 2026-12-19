@@ -7,16 +7,17 @@ More detailed description, with
 
 */
 
-use crate::edb::{Fact, Relation};
-use crate::idb::{Rule, RuleSet};
-use crate::syntax::{
-    CHAR_COLON, CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, COMMA_SEPARATOR, PRAGMA_ID_FD,
-    PRAGMA_ID_INPUT, PRAGMA_ID_OUTPUT,
+use crate::{
+    Collection, Labeled, Program, ProgramCore, Query,
+    edb::{Fact, Relation},
+    idb::{Rule, RuleSet},
+    syntax::{
+        CHAR_COLON, CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, COMMA_SEPARATOR, PRAGMA_ID_FD,
+        PRAGMA_ID_INPUT, PRAGMA_ID_OUTPUT,
+    },
+    visitor::{ProgramVisitor, ProgramWriter, QueryVisitor, RelationVisitor, RuleVisitor},
 };
-use crate::visitor::{ProgramVisitor, ProgramWriter, QueryVisitor, RelationVisitor, RuleVisitor};
-use crate::{Collection, Labeled, Program, ProgramCore, Query};
-use std::cell::RefCell;
-use std::io::Write;
+use std::{cell::RefCell, io::Write};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants

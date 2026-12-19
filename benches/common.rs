@@ -1,6 +1,4 @@
-use asdi::idb::eval::Evaluator;
-use asdi::parse::parse_str;
-use asdi::Program;
+use asdi::{Program, idb::eval::Evaluator, parse::parse_str};
 
 pub fn socrates_program() -> Program {
     const PROGRAM_SOURCE: &str = r#"human("Socrates").

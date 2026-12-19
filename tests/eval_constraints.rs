@@ -7,17 +7,21 @@
 //! evaluator returns `Err(Error::ConstraintViolated { .. })`. A
 //! constraint with no satisfying binding is silently OK.
 
-use asdi::error::Error;
-use asdi::features::{FeatureSet, FEATURE_CONSTRAINTS};
-use asdi::idb::eval::{Evaluator, StratifiedEvaluator};
-use asdi::parse::parse_str_with_features;
+use asdi::{
+    error::Error,
+    features::{FEATURE_CONSTRAINTS, FeatureSet},
+    idb::eval::{Evaluator, StratifiedEvaluator},
+    parse::parse_str_with_features,
+};
 
 fn run(src: &str) -> Result<(), Error> {
     let features = FeatureSet::default().add_support_for(&FEATURE_CONSTRAINTS);
     let program = parse_str_with_features(src, features)
         .unwrap_or_else(|e| panic!("parse failed: {}", e))
         .into_parsed();
-    StratifiedEvaluator::default().inference(&program).map(|_| ())
+    StratifiedEvaluator::default()
+        .inference(&program)
+        .map(|_| ())
 }
 
 /// A constraint whose body is never satisfied → inference succeeds.
@@ -32,7 +36,11 @@ person("ann"). person("bob").
 :- person("ghost").
 "#;
     let result = run(SRC);
-    assert!(result.is_ok(), "constraint should not fire on this EDB, got: {:?}", result.err());
+    assert!(
+        result.is_ok(),
+        "constraint should not fire on this EDB, got: {:?}",
+        result.err()
+    );
 }
 
 /// A constraint whose body *is* satisfied → `ConstraintViolated` error.

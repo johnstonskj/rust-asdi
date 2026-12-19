@@ -1,20 +1,25 @@
-/*!
-TBD
- */
+//!
+//! TBD
+//!
 
-use super::{Row, View};
-use crate::edb::{Attribute, Constant, Schema};
-use crate::error::{
-    attribute_index_invalid, incompatible_types, nullary_facts_not_allowed, Error, Result,
+use crate::{
+    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef, ProgramCore,
+    edb::{Attribute, Constant, Schema},
+    error::{
+        Error, Result, attribute_index_invalid, incompatible_types, nullary_facts_not_allowed,
+    },
+    idb::{
+        Atom, Comparison, ComparisonOperator, Rule, Term, Variable,
+        query::{Row, View},
+    },
 };
-use crate::idb::{Atom, Comparison, ComparisonOperator, Rule, Term, Variable};
-use crate::ProgramCore;
-use crate::{Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef};
 use paste::paste;
 use regex::Regex;
-use std::collections::HashMap;
-use std::fmt::{Debug, Display, Formatter};
-use std::hash::Hash;
+use std::{
+    collections::HashMap,
+    fmt::{Debug, Display, Formatter},
+    hash::Hash,
+};
 use tracing::warn;
 
 // ------------------------------------------------------------------------------------------------

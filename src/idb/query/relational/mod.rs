@@ -1,22 +1,28 @@
-/*!
-This module provides a simplified model of the Relational Algebra and includes the capability to
-compile rules and atoms into [relational operations](RelationalOp).
+//!
+//! This module provides a simplified model of the Relational Algebra and includes the capability to
+//! compile rules and atoms into [relational operations](RelationalOp).
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/idb_query_relational.svg)
+//!
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/idb_query_relational.svg)
-
- */
-
-use super::{Row, View};
-use crate::edb::{Attribute, Constant, Schema};
-use crate::error::{
-    attribute_index_invalid, incompatible_types, nullary_facts_not_allowed, Error, Result,
+use crate::{
+    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef,
+    edb::{Attribute, Constant, Schema},
+    error::{
+        Error, Result, attribute_index_invalid, incompatible_types, nullary_facts_not_allowed,
+    },
+    idb::{
+        Atom, Comparison, ComparisonOperator, Rule, Term, Variable,
+        query::{Row, View},
+    },
 };
-use crate::idb::{Atom, Comparison, ComparisonOperator, Rule, Term, Variable};
-use crate::{Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef};
 use paste::paste;
 use regex::Regex;
-use std::fmt::{Debug, Display, Formatter};
-use std::hash::Hash;
+use std::{
+    fmt::{Debug, Display, Formatter},
+    hash::Hash,
+};
 use tracing::{error, trace, warn};
 
 // ------------------------------------------------------------------------------------------------

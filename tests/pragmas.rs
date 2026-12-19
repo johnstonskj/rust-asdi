@@ -1,6 +1,6 @@
-mod common;
-
 use common::quick_parser_check;
+
+mod common;
 
 // ------------------------------------------------------------------------------------------------
 // Success cases

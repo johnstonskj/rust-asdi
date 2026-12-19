@@ -1,12 +1,11 @@
-/*!
-This module provides the common `Error` and `Result` types for this library.
+//!
+//! This module provides the common `Error` and `Result` types for this library.
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/error.svg)
+//!
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/error.svg)
-
- */
-
-use crate::edb::PredicateRef;
-use crate::features::Feature;
+use crate::{edb::PredicateRef, features::Feature};
 use std::fmt::{Display, Formatter};
 
 // ------------------------------------------------------------------------------------------------

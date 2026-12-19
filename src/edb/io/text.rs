@@ -1,13 +1,9 @@
-/*!
-This module provides the both a [Writer] implementation for tabular text files.
- */
+//!
+//! This module provides the both a [Writer] implementation for tabular text files.
+//!
 
-use crate::edb::io::Writer;
-use crate::error::Result;
-use crate::{Collection, Relation};
-use std::fs::File;
-use std::io::Write;
-use std::path::Path;
+use crate::{Collection, Relation, edb::io::Writer, error::Result};
+use std::{fs::File, io::Write, path::Path};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants
@@ -61,8 +57,8 @@ impl Writer for TextTables {
 // ------------------------------------------------------------------------------------------------
 
 fn write(w: &mut impl Write, relation: &Relation) -> Result<()> {
-    use prettytable::format::Alignment;
     use prettytable::Table;
+    use prettytable::format::Alignment;
     use prettytable::{Attr, Cell};
 
     let mut table = Table::new();

@@ -1,123 +1,130 @@
-/*!
-This module provides the set of types that primarily describe the Extensional Database (EDB).
+//!
+//! This module provides the set of types that primarily describe the Extensional Database (EDB).
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/edb.svg)
+//!
+//! Given the following fact:
+//!
+//! ```datalog
+//! person("Alice", 49, true).
+//! ```
+//!
+//! We can deduce:
+//!
+//! 1. There exists an extensional [relation](Relation) with the [label](Predicate)
+//!    `person`.
+//! 1. This relation has the following [schema](Schema):
+//!     1. The arity of this relation is `3`.
+//!     1. The [types](enum.AttributeKind.html) of the [attributes](Attribute) in this
+//!        relation are `(string, integer, boolean)`.
+//! 1. This relation has _at least_ one fact which has the [constant](Constant) values
+//!    `("Alice", 49, true)`.
+//!
+//! If we were to include an extensional relation declaration, using the `assert` pragma, in our
+//! example from above:
+//!
+//! ```datalog
+//! .assert person(name: string, age: integer, funny: boolean).
+//!
+//! person("Alice", 49, true).
+//! ```
+//!
+//! we may now add the [label](Predicate) for each attribute of `person` to the relation's schema.
+//!
+//! Sometimes, where the set of facts for an extensional relation comes from an external source, _or_
+//! is somewhat large it is useful to place the data in an external file. The `input` pragma allows
+//! us to reference a single file that contains data for a relation.
+//!
+//! ```datalog
+//! .assert person(name: string, age: integer, funny: boolean).
+//! .input(person, "data/people.csv", "csv").
+//! ```
+//!
+//! Note that any use of `input` requires that the relation exists in the extensional database, either
+//! by means of the `assert` pragma, or by having previously asserted facts for this relation.
+//!
+//! # Examples
+//!
+//! The following declares two extensional [relations](Relation), `human` and `age`.
+//!
+//! ```datalog
+//! .assert human(string).
+//! .assert age(name: string, integer).
+//! ```
+//!
+//! The following is the API equivalent of the Datalog program above.
+//!
+//! ```rust
+//! use asdi::edb::{Attribute, Predicate, Relation, RelationSet};
+//! use std::str::FromStr;
+//! use asdi::{NameReferenceSet, Program};
+//!
+//! let mut program = Program::default();
+//!
+//! let human = program.predicates().fetch("human").unwrap();
+//! program.extensional_mut().add_new_relation(
+//!     human,
+//!     vec![Attribute::string()]);
+//!
+//! let relation = Relation::new(
+//!     program
+//!         .predicates()
+//!         .fetch("age")
+//!         .unwrap(),
+//!     vec![
+//!         Attribute::string_labeled(program
+//!             .predicates()
+//!             .fetch("name")
+//!             .unwrap()),
+//!         Attribute::integer()
+//!     ]);
+//! program.extensional_mut().add(relation);
+//! ```
+//!
+//! The following are all valid [facts](Fact) expressed in the text representation.
+//!
+//! ```datalog
+//! string_fact("string").
+//! string_fact(shortString).
+//! string_fact(str:Short).
+//! integer_fact(1234).
+//! integer_fact(-4321).
+//! boolean_fact(true).
+//! boolean_fact(false).
+//! ```
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/edb.svg)
-
-Given the following fact:
-
-```datalog
-person("Alice", 49, true).
-```
-
-We can deduce:
-
-1. There exists an extensional [relation](Relation) with the [label](Predicate)
-   `person`.
-1. This relation has the following [schema](Schema):
-    1. The arity of this relation is `3`.
-    1. The [types](enum.AttributeKind.html) of the [attributes](Attribute) in this
-       relation are `(string, integer, boolean)`.
-1. This relation has _at least_ one fact which has the [constant](Constant) values
-   `("Alice", 49, true)`.
-
-If we were to include an extensional relation declaration, using the `assert` pragma, in our
-example from above:
-
-```datalog
-.assert person(name: string, age: integer, funny: boolean).
-
-person("Alice", 49, true).
-```
-
-we may now add the [label](Predicate) for each attribute of `person` to the relation's schema.
-
-Sometimes, where the set of facts for an extensional relation comes from an external source, _or_
-is somewhat large it is useful to place the data in an external file. The `input` pragma allows
-us to reference a single file that contains data for a relation.
-
-```datalog
-.assert person(name: string, age: integer, funny: boolean).
-.input(person, "data/people.csv", "csv").
-```
-
-Note that any use of `input` requires that the relation exists in the extensional database, either
-by means of the `assert` pragma, or by having previously asserted facts for this relation.
-
-# Examples
-
-The following declares two extensional [relations](Relation), `human` and `age`.
-
-```datalog
-.assert human(string).
-.assert age(name: string, integer).
-```
-
-The following is the API equivalent of the Datalog program above.
-
-```rust
-use asdi::edb::{Attribute, Predicate, Relation, RelationSet};
-use std::str::FromStr;
-use asdi::{NameReferenceSet, Program};
-
-let mut program = Program::default();
-
-let human = program.predicates().fetch("human").unwrap();
-program.extensional_mut().add_new_relation(
-    human,
-    vec![Attribute::string()]);
-
-let relation = Relation::new(
-    program
-        .predicates()
-        .fetch("age")
-        .unwrap(),
-    vec![
-        Attribute::string_labeled(program
-            .predicates()
-            .fetch("name")
-            .unwrap()),
-        Attribute::integer()
-    ]);
-program.extensional_mut().add(relation);
-```
-
-The following are all valid [facts](Fact) expressed in the text representation.
-
-```datalog
-string_fact("string").
-string_fact(shortString).
-string_fact(str:Short).
-integer_fact(1234).
-integer_fact(-4321).
-boolean_fact(true).
-boolean_fact(false).
-```
-*/
-
-use crate::error::{
-    attribute_does_not_exist, attribute_index_invalid, fact_does_not_correspond_to_schema,
-    invalid_value, nullary_facts_not_allowed, relation_exists, Error, Result,
-};
-use crate::idb::query::relational::{FactOps, Projection, Selection};
-use crate::idb::query::{Queryable, Row, View};
-use crate::idb::Atom;
-use crate::syntax::{
-    ANONYMOUS_COLUMN_NAME, BOOLEAN_LITERAL_FALSE, BOOLEAN_LITERAL_TRUE, CHAR_COLON,
-    CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, CHAR_UNDERSCORE, COMMA_SEPARATOR,
-    FUNCTIONAL_DEPENDENCY_UNICODE_SYMBOL, PRAGMA_ID_ASSERT, PRAGMA_ID_INFER, RESERVED_PREFIX,
-    TYPE_NAME_PREDICATE,
-};
 use crate::{
     AttributeName, AttributeNameRef, Collection, IndexedCollection, Labeled, MaybeAnonymous, Term,
     Variable,
+    error::{
+        Error, Result, attribute_does_not_exist, attribute_index_invalid,
+        fact_does_not_correspond_to_schema, invalid_value, nullary_facts_not_allowed,
+        relation_exists,
+    },
+    idb::{
+        Atom,
+        query::{
+            Queryable, Row, View,
+            relational::{FactOps, Projection, Selection},
+        },
+    },
+    syntax::{
+        ANONYMOUS_COLUMN_NAME, BOOLEAN_LITERAL_FALSE, BOOLEAN_LITERAL_TRUE, CHAR_COLON,
+        CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, CHAR_UNDERSCORE, COMMA_SEPARATOR,
+        FUNCTIONAL_DEPENDENCY_UNICODE_SYMBOL, PRAGMA_ID_ASSERT, PRAGMA_ID_INFER, RESERVED_PREFIX,
+        TYPE_NAME_PREDICATE,
+    },
 };
 use ordered_float::NotNan;
 use paste::paste;
-use std::collections::{BTreeMap, HashSet};
-use std::fmt::{Debug, Display, Formatter};
-use std::ops::Sub;
-use std::rc::Rc;
-use std::str::FromStr;
+use std::{
+    collections::{BTreeMap, HashSet},
+    fmt::{Debug, Display, Formatter},
+    ops::Sub,
+    rc::Rc,
+    str::FromStr,
+};
 use tracing::{error, trace};
 
 // ------------------------------------------------------------------------------------------------
@@ -849,8 +856,7 @@ impl RelationSet {
     ) -> Result<&mut Relation> {
         trace!(
             "add_new_relation > predicate: {}, schema: {:?}",
-            predicate,
-            schema
+            predicate, schema
         );
         if self.0.contains_key(&predicate) {
             Err(relation_exists(predicate))
@@ -1135,12 +1141,12 @@ impl Relation {
                     Term::Variable(v) => Attribute::from(v.clone()),
                     Term::Constant(v) => Attribute::typed(v.kind()),
                 };
-                if term.kind().is_none() {
-                    if let Some(kind) = self.schema().get(&AttributeIndex::Index(i)).unwrap().kind()
-                    {
-                        term.override_kind(kind);
-                    }
+                if term.kind().is_none()
+                    && let Some(kind) = self.schema().get(&AttributeIndex::Index(i)).unwrap().kind()
+                {
+                    term.override_kind(kind);
                 }
+
                 term
             })
             .collect()

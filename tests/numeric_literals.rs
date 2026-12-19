@@ -10,9 +10,11 @@
 //! Round 6 / Round 7 boundary: Round 6 lands plain decimals + inf
 //! literals; `+nan.0` and the full `decimal` type are Round 7.
 
-use asdi::edb::{Constant, Predicate};
-use asdi::parse::parse_str;
-use asdi::{Collection, ProgramCore};
+use asdi::{
+    Collection, ProgramCore,
+    edb::{Constant, Predicate},
+    parse::parse_str,
+};
 use std::str::FromStr;
 
 fn single_value(src: &str) -> Option<Constant> {

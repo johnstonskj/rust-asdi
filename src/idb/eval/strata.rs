@@ -10,8 +10,8 @@ More detailed description, with
 */
 
 use crate::edb::{Predicate, RelationSet};
-use crate::error::{program_not_stratifiable, Result};
-use crate::features::{FeatureSet, FEATURE_DISJUNCTION};
+use crate::error::{Result, program_not_stratifiable};
+use crate::features::{FEATURE_DISJUNCTION, FeatureSet};
 use crate::idb::{Literal, Rule, RuleForm, RuleSet};
 use crate::{Collection, Labeled, MaybePositive, Program, ProgramCore};
 use std::collections::HashSet;
@@ -156,7 +156,7 @@ impl<'a> StratifiedProgram<'a> {
         // `head_labels: HashSet<_>` collection). Multi-head split
         // semantics live in the evaluator (`apply_rule_into`), not here.
         let _ = FEATURE_DISJUNCTION; // keep the import alive after the
-                                     // historic `assert!` was removed.
+        // historic `assert!` was removed.
 
         let start = Instant::now();
 
@@ -457,9 +457,9 @@ fn body_predicates(rule: &Rule) -> HashSet<(bool, &Predicate)> {
 
 #[cfg(test)]
 mod tests {
+    use crate::Predicate;
     use crate::idb::eval::strata::{PrecedenceGraph, StratifiedProgram};
     use crate::parse::parse_str;
-    use crate::Predicate;
     use std::str::FromStr;
 
     #[test]

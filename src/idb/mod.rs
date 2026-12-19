@@ -1,89 +1,91 @@
-/*!
-This module provides the set of types that primarily describe the Intensional Database (IDB).
+//!
+//! This module provides the set of types that primarily describe the Intensional Database (IDB).
+//!
+//! ![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/idb.svg)
+//!
+//! Given the following rule:
+//!
+//! ```datalog
+//! ancestor(X, Y) :- parent(X, Y).
+//! ```
+//!
+//! We can deduce:
+//!
+//! 1. There exists an intensional [`Relation`] with the [label](../edb/struct.Predicate.html)
+//!    `ancestor`.
+//! 1. This relation has the following [schema](../edb/struct.Schema.html):
+//!     1. The arity of this relation is `2`.
+//!     1. The [types](enum.AttributeKind.html) of the [attributes](struct.Attribute.html) in this
+//!        relation are as yet unknown.
+//!
+//! All head atoms **must** be from an intensional relation , so if `ancestor` were to exist in the EDB
+//! the rule above would be invalid.
+//!
+//! **IFF** any atom in the rule body **is not** in the EDB, **then** we may use the same deduction
+//! process above to add it to the IDB.
+//!
+//! If we were to include an intensional relation declaration in our example, as follows:
+//!
+//! ```datalog
+//! .infer ancestor(child: string, parent: string).
+//!
+//! ancestor(X, Y) :- parent(X, Y).
+//! ```
+//!
+//! We can add the [label](../edb/struct.Predicate.html) and [type](../edb/struct.AttributeKind.html)
+//! for each attribute of `ancestor` to the relation's schema.
+//!
+//! # Example
+//!
+//! TBD
+//!
+//! The following declares two intensional [relations](struct.Relation.html), `mortal` and `age`.
+//!
+//! ```datalog
+//! .assert human(string).
+//!
+//! .infer mortal from human.
+//! .infer age(name: string, integer).
+//! ```
+//!
+//! The following are valid [rules](struct.Rule.html).
+//!
+//! ```datalog
+//! ancestor(X, Y) :- parent(X, Y).
+//! ancestor(X, Y) ⟵ parent(X, Z), ancestor(Z, Y).
+//! ```
+//!
 
-![module UML](https://raw.githubusercontent.com/johnstonskj/rust-asdi/main/book/src/model/idb.svg)
-
-Given the following rule:
-
-```datalog
-ancestor(X, Y) :- parent(X, Y).
-```
-
-We can deduce:
-
-1. There exists an intensional [`Relation`] with the [label](../edb/struct.Predicate.html)
-   `ancestor`.
-1. This relation has the following [schema](../edb/struct.Schema.html):
-    1. The arity of this relation is `2`.
-    1. The [types](enum.AttributeKind.html) of the [attributes](struct.Attribute.html) in this
-       relation are as yet unknown.
-
-All head atoms **must** be from an intensional relation , so if `ancestor` were to exist in the EDB
-the rule above would be invalid.
-
-**IFF** any atom in the rule body **is not** in the EDB, **then** we may use the same deduction
-process above to add it to the IDB.
-
-If we were to include an intensional relation declaration in our example, as follows:
-
-```datalog
-.infer ancestor(child: string, parent: string).
-
-ancestor(X, Y) :- parent(X, Y).
-```
-
-We can add the [label](../edb/struct.Predicate.html) and [type](../edb/struct.AttributeKind.html)
-for each attribute of `ancestor` to the relation's schema.
-
-# Example
-
-TBD
-
-The following declares two intensional [relations](struct.Relation.html), `mortal` and `age`.
-
-```datalog
-.assert human(string).
-
-.infer mortal from human.
-.infer age(name: string, integer).
-```
-
-The following are valid [rules](struct.Rule.html).
-
-```datalog
-ancestor(X, Y) :- parent(X, Y).
-ancestor(X, Y) ⟵ parent(X, Z), ancestor(Z, Y).
-```
-*/
-
-use crate::edb::{AttributeIndex, Constant, Predicate, Relation};
-use crate::error::{
-    anonymous_variable_not_allowed, fact_does_not_correspond_to_schema,
-    head_variables_missing_in_body, incompatible_types, invalid_head_atom_count, invalid_value,
-    negative_variables_not_also_positive, Error, Result, SourceLocation,
-};
-use crate::features::{FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION};
-use crate::syntax::{
-    ANONYMOUS_TERM, CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, CHAR_UNDERSCORE,
-    CONJUNCTION_UNICODE_SYMBOL, DISJUNCTION_UNICODE_SYMBOL, EMPTY_STR, FALSE_UNICODE_SYMBOL,
-    IMPLICATION_UNICODE_ARROW, NEGATION_UNICODE_SYMBOL, OPERATOR_EQUAL_ASCII,
-    OPERATOR_GREATER_THAN_ASCII, OPERATOR_GREATER_THAN_OR_EQUAL_ASCII,
-    OPERATOR_GREATER_THAN_OR_EQUAL_UNICODE, OPERATOR_LESS_THAN_ASCII,
-    OPERATOR_LESS_THAN_OR_EQUAL_ASCII, OPERATOR_LESS_THAN_OR_EQUAL_UNICODE,
-    OPERATOR_NOT_EQUAL_ASCII, OPERATOR_NOT_EQUAL_ASCII_ALT, OPERATOR_NOT_EQUAL_UNICODE,
-    OPERATOR_STRING_MATCH_ASCII, OPERATOR_STRING_MATCH_ASCII_WORD, OPERATOR_STRING_MATCH_UNICODE,
-    TYPE_NAME_COMPARISON_OPERATOR, TYPE_NAME_VARIABLE,
-};
 use crate::{
     AttributeName, Collection, FeatureSet, IndexedCollection, Labeled, MaybeAnonymous,
     MaybePositive, PredicateRef,
+    edb::{AttributeIndex, Constant, Predicate, Relation},
+    error::{
+        Error, Result, SourceLocation, anonymous_variable_not_allowed,
+        fact_does_not_correspond_to_schema, head_variables_missing_in_body, incompatible_types,
+        invalid_head_atom_count, invalid_value, negative_variables_not_also_positive,
+    },
+    features::{FEATURE_CONSTRAINTS, FEATURE_DISJUNCTION},
+    syntax::{
+        ANONYMOUS_TERM, CHAR_LEFT_PAREN, CHAR_PERIOD, CHAR_RIGHT_PAREN, CHAR_UNDERSCORE,
+        CONJUNCTION_UNICODE_SYMBOL, DISJUNCTION_UNICODE_SYMBOL, EMPTY_STR, FALSE_UNICODE_SYMBOL,
+        IMPLICATION_UNICODE_ARROW, NEGATION_UNICODE_SYMBOL, OPERATOR_EQUAL_ASCII,
+        OPERATOR_GREATER_THAN_ASCII, OPERATOR_GREATER_THAN_OR_EQUAL_ASCII,
+        OPERATOR_GREATER_THAN_OR_EQUAL_UNICODE, OPERATOR_LESS_THAN_ASCII,
+        OPERATOR_LESS_THAN_OR_EQUAL_ASCII, OPERATOR_LESS_THAN_OR_EQUAL_UNICODE,
+        OPERATOR_NOT_EQUAL_ASCII, OPERATOR_NOT_EQUAL_ASCII_ALT, OPERATOR_NOT_EQUAL_UNICODE,
+        OPERATOR_STRING_MATCH_ASCII, OPERATOR_STRING_MATCH_ASCII_WORD,
+        OPERATOR_STRING_MATCH_UNICODE, TYPE_NAME_COMPARISON_OPERATOR, TYPE_NAME_VARIABLE,
+    },
 };
 use paste::paste;
-use std::collections::HashSet;
-use std::fmt::{Display, Formatter};
-use std::hash::Hash;
-use std::rc::Rc;
-use std::str::FromStr;
+use std::{
+    collections::HashSet,
+    fmt::{Display, Formatter},
+    hash::Hash,
+    rc::Rc,
+    str::FromStr,
+};
 use tracing::warn;
 
 // ------------------------------------------------------------------------------------------------
@@ -507,10 +509,7 @@ impl Rule {
     }
 
     pub fn variables(&self) -> HashSet<&VariableRef> {
-        self.body
-            .iter()
-            .flat_map(|lit| lit.variables())
-            .collect()
+        self.body.iter().flat_map(|lit| lit.variables()).collect()
     }
 
     pub fn positive_variables(&self) -> HashSet<&VariableRef> {
@@ -538,8 +537,7 @@ impl Rule {
     pub fn is_guarded(&self) -> bool {
         let all_variables = self.variables();
         self.literals().any(|lit| {
-            let lit_variables: HashSet<&VariableRef> =
-                HashSet::from_iter(lit.variables());
+            let lit_variables: HashSet<&VariableRef> = HashSet::from_iter(lit.variables());
             lit_variables == all_variables
         })
     }
@@ -556,8 +554,7 @@ impl Rule {
             .copied()
             .collect();
         self.literals().any(|lit| {
-            let lit_variables: HashSet<&VariableRef> =
-                HashSet::from_iter(lit.variables());
+            let lit_variables: HashSet<&VariableRef> = HashSet::from_iter(lit.variables());
             lit_variables == frontier_variables
         })
     }
@@ -719,23 +716,22 @@ impl Atom {
         let schema = relation.schema();
         assert_eq!(terms.len(), schema.len());
         for (i, t) in terms.iter().enumerate() {
-            if let Term::Constant(c) = t {
-                if c.kind()
+            if let Term::Constant(c) = t
+                && c.kind()
                     != schema
                         .get(&AttributeIndex::Index(i))
                         .unwrap()
                         .kind()
                         .unwrap()
-                {
-                    return Err(fact_does_not_correspond_to_schema(
-                        relation.label_ref(),
-                        terms
-                            .iter()
-                            .map(|t| t.to_string())
-                            .collect::<Vec<String>>()
-                            .join(", "),
-                    ));
-                }
+            {
+                return Err(fact_does_not_correspond_to_schema(
+                    relation.label_ref(),
+                    terms
+                        .iter()
+                        .map(|t| t.to_string())
+                        .collect::<Vec<String>>()
+                        .join(", "),
+                ));
             }
         }
         Ok(Self {

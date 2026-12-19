@@ -5,13 +5,15 @@
 //! The trait is `pub`, so any of these arms panicking is a runtime
 //! foot-gun for downstream library users.
 
-use asdi::edb::{Attribute, AttributeKind, Constant};
-use asdi::idb::query::{Row, View};
-use asdi::idb::query::relational::RelationOps;
-use asdi::idb::Variable;
-use asdi::Collection;
-use std::rc::Rc;
-use std::str::FromStr;
+use asdi::{
+    Collection,
+    edb::{Attribute, AttributeKind, Constant},
+    idb::{
+        Variable,
+        query::{Row, View, relational::RelationOps},
+    },
+};
+use std::{rc::Rc, str::FromStr};
 
 fn s(v: &str) -> Constant {
     v.to_string().into()
@@ -37,7 +39,12 @@ fn union_dedups_and_keeps_schema() {
     );
 
     let u = a.union(b).expect("union should succeed");
-    assert_eq!(u.len(), 3, "expected {{alice, bob, carol}} (dedup), got {}", u.len());
+    assert_eq!(
+        u.len(),
+        3,
+        "expected {{alice, bob, carol}} (dedup), got {}",
+        u.len()
+    );
 }
 
 #[test]
@@ -58,10 +65,7 @@ fn intersection_keeps_only_shared_rows() {
         schema.clone(),
         vec![Row::from(s("alice")), Row::from(s("bob"))],
     );
-    let b = View::new_with_facts(
-        schema,
-        vec![Row::from(s("bob")), Row::from(s("carol"))],
-    );
+    let b = View::new_with_facts(schema, vec![Row::from(s("bob")), Row::from(s("carol"))]);
 
     let i = a.intersection(b).expect("intersection should succeed");
     assert_eq!(i.len(), 1, "expected {{bob}}, got {} rows", i.len());

@@ -1,7 +1,9 @@
-use asdi::edb::io::{print_relation, Format};
-use asdi::idb::eval::{Evaluator, NaiveEvaluator};
-use asdi::parse::parse_file;
-use asdi::{Collection, Labeled};
+use asdi::{
+    Collection, Labeled,
+    edb::io::{Format, print_relation},
+    idb::eval::{Evaluator, NaiveEvaluator},
+    parse::parse_file,
+};
 
 fn main() {
     let mut program = parse_file("examples/rdfs.dl").unwrap().into_parsed();

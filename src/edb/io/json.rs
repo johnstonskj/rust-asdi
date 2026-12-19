@@ -1,17 +1,18 @@
-/*!
-This module provides the both a [Reader] and [Writer] implementation for JSON files.
- */
+//!
+//! This module provides the both a [Reader] and [Writer] implementation for JSON files.
+//!
 
-use crate::edb::io::{Reader, Writer};
-use crate::edb::{AttributeKind, Constant, Fact};
-use crate::error::Error;
-use crate::error::Result;
-use crate::syntax::{TYPE_NAME_CONST_BOOLEAN, TYPE_NAME_CONST_STRING};
-use crate::{error, Collection, Labeled, Relation};
-use serde_json::{from_reader, Number, Value};
-use std::fs::File;
-use std::io::BufReader;
-use std::path::Path;
+use crate::{
+    Collection, Labeled, Relation,
+    edb::{
+        AttributeKind, Constant, Fact,
+        io::{Reader, Writer},
+    },
+    error::{self, Error, Result},
+    syntax::{TYPE_NAME_CONST_BOOLEAN, TYPE_NAME_CONST_STRING},
+};
+use serde_json::{Number, Value, from_reader};
+use std::{fs::File, io::BufReader, path::Path};
 
 // ------------------------------------------------------------------------------------------------
 // Public Types & Constants

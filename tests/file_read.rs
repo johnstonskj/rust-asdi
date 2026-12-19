@@ -1,11 +1,14 @@
-pub mod common;
-
-use asdi::edb::io::csv::Options as CsvOptions;
-use asdi::edb::io::json::Options as JsonOptions;
-use asdi::edb::io::{print_relation, read_relation, FilePragma, Format};
-use asdi::{Collection, ProgramCore};
-use common::make_ancestors;
+use asdi::{
+    Collection, ProgramCore,
+    edb::io::{
+        FilePragma, Format, csv::Options as CsvOptions, json::Options as JsonOptions,
+        print_relation, read_relation,
+    },
+};
 use std::path::PathBuf;
+
+pub mod common;
+use common::make_ancestors;
 
 #[test]
 fn read_parents_from_csv_file() {
