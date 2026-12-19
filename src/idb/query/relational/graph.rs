@@ -1,26 +1,10 @@
+#![cfg(feature = "graphviz")]
 //!
 //! TBD
 //!
 
-use crate::{
-    Collection, Labeled, MaybeAnonymous, MaybePositive, PredicateRef, ProgramCore,
-    edb::{Attribute, Constant, Schema},
-    error::{
-        Error, Result, attribute_index_invalid, incompatible_types, nullary_facts_not_allowed,
-    },
-    idb::{
-        Atom, Comparison, ComparisonOperator, Rule, Term, Variable,
-        query::{Row, View},
-    },
-};
-use paste::paste;
-use regex::Regex;
-use std::{
-    collections::HashMap,
-    fmt::{Debug, Display, Formatter},
-    hash::Hash,
-};
-use tracing::warn;
+use crate::{error::Result, idb::query::relational::RelationalOp, Collection, ProgramCore};
+use std::collections::HashMap;
 
 // ------------------------------------------------------------------------------------------------
 // Public Functions
@@ -35,8 +19,8 @@ pub fn program_to_graphviz(program: &impl ProgramCore) -> String {
             .iter()
             .enumerate()
             .map(|(index, rule)| {
-                let expr = RelationalOp::compile_rule(rule).unwrap();
-                expr.to_graphviz_graph((index + 1) as u32, Some(rule.to_string()))
+                let op = RelationalOp::compile_rule(rule).unwrap();
+                to_graphviz_graph(&op, (index + 1) as u32, Some(rule.to_string()))
             })
             .collect::<Vec<String>>()
             .join("\n")
@@ -44,7 +28,7 @@ pub fn program_to_graphviz(program: &impl ProgramCore) -> String {
 }
 
 pub fn relational_to_graphviz(v: &RelationalOp) -> Result<String> {
-    Ok(self.to_graphviz_graph(1, None))
+    Ok(to_graphviz_graph(v, 1, None))
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -52,47 +36,47 @@ pub fn relational_to_graphviz(v: &RelationalOp) -> Result<String> {
 // ------------------------------------------------------------------------------------------------
 
 fn to_graphviz_graph(v: &RelationalOp, graph_index: u32, label: Option<String>) -> String {
-    let (_, nodes, edges) = self.graphviz_one(1 + (graph_index * 100));
+    let (_, nodes, edges) = graphviz_one(v, 1 + (graph_index * 100));
     format!(
-            "{}{}\n{}\n}}",
-            if graph_index == 0 {
-                "digraph G {{\n".to_string()
-            } else {
-                format!(
-                    "subgraph cluster_{} {{\n  color=gray;\n  label=\"{}\";\n\n",
-                    graph_index,
-                    match label {
-                        None => format!("Rule {}", graph_index),
-                        Some(label) => label,
-                    }
-                )
-            },
-            nodes
-                .into_iter()
-    3M            .map(|(_, (_, string))| string)
-                .collect::<Vec<String>>()
-                .join("\n"),
-            edges
-                .into_iter()
-                .map(|(lhs, rhs)| format!("  node{} -> node{};", lhs, rhs))
-                .collect::<Vec<String>>()
-                .join("\n"),
-        )
+        "{}{}\n{}\n}}",
+        if graph_index == 0 {
+            "digraph G {{\n".to_string()
+        } else {
+            format!(
+                "subgraph cluster_{} {{\n  color=gray;\n  label=\"{}\";\n\n",
+                graph_index,
+                match label {
+                    None => format!("Rule {}", graph_index),
+                    Some(label) => label,
+                }
+            )
+        },
+        nodes
+            .into_iter()
+            .map(|(_, (_, string))| string)
+            .collect::<Vec<String>>()
+            .join("\n"),
+        edges
+            .into_iter()
+            .map(|(lhs, rhs)| format!("  node{} -> node{};", lhs, rhs))
+            .collect::<Vec<String>>()
+            .join("\n"),
+    )
 }
 
 #[allow(clippy::type_complexity)]
 fn graphviz_one(
     v: &RelationalOp,
     index: u32,
-) -> (u32, HashMap<&Self, (u32, String)>, Vec<(u32, u32)>) {
-    let mut node_map: HashMap<&Self, (u32, String)> = Default::default();
+) -> (u32, HashMap<&RelationalOp, (u32, String)>, Vec<(u32, u32)>) {
+    let mut node_map: HashMap<&RelationalOp, (u32, String)> = Default::default();
     let mut edge_vec: Vec<(u32, u32)> = Default::default();
 
-    let next_index = match self {
+    let next_index = match v {
         RelationalOp::Relation(op) => {
-            if !node_map.contains_key(self) {
+            if !node_map.contains_key(v) {
                 node_map.insert(
-                    self,
+                    v,
                     (
                         index,
                         if op.is_extensional.unwrap_or(false) {
@@ -106,7 +90,7 @@ fn graphviz_one(
             index + 1
         }
         RelationalOp::Selection(op) => {
-            let (next_index, nodes, edges) = op.source.graphviz_one(index + 1);
+            let (next_index, nodes, edges) = graphviz_one(&op.source, index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.source.as_ref()) {
@@ -116,7 +100,7 @@ fn graphviz_one(
             }
 
             node_map.insert(
-                self,
+                v,
                 (
                     index,
                     format!(
@@ -133,7 +117,7 @@ fn graphviz_one(
             next_index + 1
         }
         RelationalOp::Projection(op) => {
-            let (next_index, nodes, edges) = op.source.graphviz_one(index + 1);
+            let (next_index, nodes, edges) = graphviz_one(&op.source, index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.source.as_ref()) {
@@ -143,7 +127,7 @@ fn graphviz_one(
             }
 
             node_map.insert(
-                self,
+                v,
                 (
                     index,
                     format!(
@@ -166,7 +150,7 @@ fn graphviz_one(
             next_index + 1
         }
         RelationalOp::Join(op) => {
-            let (first_next_index, nodes, edges) = op.lhs.graphviz_one(index + 1);
+            let (first_next_index, nodes, edges) = graphviz_one(&op.lhs, index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.lhs.as_ref()) {
@@ -175,7 +159,7 @@ fn graphviz_one(
                 unreachable!()
             }
 
-            let (next_index, nodes, edges) = op.rhs.graphviz_one(first_next_index + 1);
+            let (next_index, nodes, edges) = graphviz_one(&op.rhs, first_next_index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.rhs.as_ref()) {
@@ -185,10 +169,10 @@ fn graphviz_one(
             }
 
             if op.is_natural() {
-                node_map.insert(self, (index, format!("  node{} [label=\"⨝\"];", index,)));
+                node_map.insert(v, (index, format!("  node{} [label=\"⨝\"];", index,)));
             } else {
                 node_map.insert(
-                    self,
+                    v,
                     (
                         index,
                         format!(
@@ -206,7 +190,7 @@ fn graphviz_one(
             next_index + 1
         }
         RelationalOp::SetOperation(op) => {
-            let (first_next_index, nodes, edges) = op.lhs.graphviz_one(index + 1);
+            let (first_next_index, nodes, edges) = graphviz_one(&op.lhs, index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.lhs.as_ref()) {
@@ -215,7 +199,7 @@ fn graphviz_one(
                 unreachable!()
             }
 
-            let (next_index, nodes, edges) = op.rhs.graphviz_one(first_next_index + 1);
+            let (next_index, nodes, edges) = graphviz_one(&op.rhs, first_next_index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.rhs.as_ref()) {
@@ -225,14 +209,14 @@ fn graphviz_one(
             }
 
             node_map.insert(
-                self,
+                v,
                 (index, format!("  node{} [label=\"{}\"];", index, op.op)),
             );
 
             next_index + 1
         }
         RelationalOp::Sink(op) => {
-            let (next_index, nodes, edges) = op.source.graphviz_one(index + 1);
+            let (next_index, nodes, edges) = graphviz_one(&op.source, index + 1);
             node_map.extend(nodes.into_iter());
             edge_vec.extend(edges.into_iter());
             if let Some((source_index, _)) = node_map.get(op.source.as_ref()) {
@@ -242,7 +226,7 @@ fn graphviz_one(
             }
 
             node_map.insert(
-                self,
+                v,
                 (index, format!("  node{} [label=\"{}\"];", index, op.sink)),
             );
             next_index + 1
